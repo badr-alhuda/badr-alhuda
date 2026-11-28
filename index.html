@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بدر الهدى — مواقيت الصلاة والأذان والأذكار والقرآن والقبلة</title>
+<meta name="description" content="تطبيق أندرويد مجاني: أذان في وقت كل صلاة حتى والتطبيق مقفول، أذكار الصباح والمساء، المصحف الشريف برسم المصحف المدني، بوصلة القبلة، وأحاديث وأدعية وأسماء الله الحسنى. من غير إعلانات ولا حساب.">
+<meta name="theme-color" content="#0d1b1a">
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif;
+    background: #0d1b1a;
+    color: #e8efe9;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    line-height: 1.8;
+  }
+  .wrap { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .logo { width: 96px; height: 96px; border-radius: 24px; margin: 18px 0 10px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  h1 { font-size: 30px; font-weight: 800; color: #f4f7f2; }
+  .tag { font-size: 14.5px; color: #9fb8b2; text-align: center; margin-top: 6px; }
+  .ver { display: inline-block; margin-top: 12px; font-size: 13px; color: #7fd1c3; background: rgba(15,107,97,.25); border: 1px solid rgba(127,209,195,.35); border-radius: 999px; padding: 3px 14px; }
+  .dl {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    width: 100%; margin-top: 26px; padding: 16px;
+    background: #0f6b61; color: #fff; text-decoration: none;
+    border-radius: 16px; text-align: center;
+    box-shadow: 0 8px 28px rgba(15,107,97,.45);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dl:active { transform: scale(.985); background: #0d5f56; }
+  .dl-t { font-size: 21px; font-weight: 800; color: #fff; }
+  .dl-s { font-size: 13px; color: #cdeae4; }
+  .dl-alt { margin-top: 12px; font-size: 13px; color: #9fb8b2; }
+  .dl-alt a { color: #7fd1c3; }
+  .card {
+    width: 100%; margin-top: 26px; background: #122524; border: 1px solid #1d3a37;
+    border-radius: 16px; padding: 16px 18px;
+  }
+  .card h2 { font-size: 16px; color: #7fd1c3; margin-bottom: 8px; font-weight: 700; }
+  .steps { list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 7px 40px 7px 0; font-size: 14.5px; color: #d7e4de; }
+  .steps li::before {
+    content: counter(s); position: absolute; right: 0; top: 9px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(15,107,97,.35); color: #7fd1c3;
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .feats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .feats span { font-size: 13px; background: rgba(255,255,255,.06); border: 1px solid #1d3a37; border-radius: 999px; padding: 5px 13px; color: #c3d6cf; }
+  .note { font-size: 12.5px; color: #7e968f; margin-top: 10px; }
+  .foot { margin-top: auto; padding-top: 30px; text-align: center; font-size: 12.5px; color: #6d857f; }
+  .foot .sadaqa { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="icon-512.png" alt="أيقونة تطبيق بدر الهدى">
+  <h1>بدر الهدى</h1>
+  <p class="tag">مواقيت الصلاة والأذان، الأذكار، المصحف الشريف برسم المصحف المدني، القبلة، أحاديث وأدعية وأسماء الله الحسنى — من غير إعلانات ولا حساب.</p>
+  <span class="ver">الإصدار 17.2 · أندرويد 7.0 أو أحدث</span>
+
+  <a class="dl" href="https://github.com/badr-alhuda/badr-alhuda/releases/latest/download/BadrAlhuda.apk" rel="noopener">
+    <span class="dl-t">⬇ تحميل التطبيق</span>
+    <span class="dl-s">ملف APK مباشر · حوالي 14 ميجا</span>
+  </a>
+  <p class="dl-alt">لو الزر مابدأش التحميل، <a href="BadrAlhuda-v17.2.apk" download="BadrAlhuda-v17.2.apk">اضغط هنا للتحميل المباشر</a>.</p>
+
+  <div class="card">
+    <h2>طريقة التثبيت</h2>
+    <ol class="steps">
+      <li>حمّل ملف الـ APK من الزر فوق.</li>
+      <li>افتح الملف من التنزيلات أو من إشعار اكتمال التحميل.</li>
+      <li>لو الموبايل سأل، اسمح بالتثبيت من هذا المصدر (طبيعي لأي تطبيق من برّه المتجر).</li>
+      <li>اضغط «تثبيت» وافتح التطبيق، واسمح بالإشعارات عشان الأذان يشتغل في وقته. التثبيت فوق نسخة قديمة بيحافظ على إعداداتك.</li>
+    </ol>
+    <p class="note">التطبيق غير متاح على آيفون.</p>
+  </div>
+
+  <div class="card">
+    <h2>إيه اللي في التطبيق؟</h2>
+    <div class="feats">
+      <span>مواقيت الصلاة حسب مدينتك</span>
+      <span>أذان بـ18 صوت حتى والتطبيق مقفول</span>
+      <span>المصحف برسم المصحف المدني</span>
+      <span>استماع للتلاوات</span>
+      <span>أذكار الصباح والمساء وسبحة</span>
+      <span>بوصلة القبلة</span>
+      <span>أحاديث وأدعية بمصادرها</span>
+      <span>أسماء الله الحسنى</span>
+      <span>ركن الغسل والكفارات</span>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p class="sadaqa">هذا البرنامج صدقة جارية — الدال على الخير كفاعله.</p>
+    <p>عمل هذا التطبيق أحمد بدر عماد بدر، غفر الله له</p>
+  </footer>
+</div>
+</body>
+</html>
