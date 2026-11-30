@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e8b8b">
+<title>تحدي الأعلام</title>
+<style>
+:root{--teal:#0e8b8b;--teal-d:#0a6f6f;--bg:#f1f3f4;--ink:#17282e;--muted:#5b6b70;--line:#dfe3e4;--green:#1f9d55;--red:#e04343;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,"Noto Sans Arabic",sans-serif;
+  overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{position:relative;min-height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;overflow:hidden}
+.bg-flags{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-flags .fx{position:absolute;opacity:.055;border-radius:3px;overflow:hidden;filter:grayscale(.4)}
+.hud{position:relative;z-index:1;padding:12px 16px 0}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .35s ease}
+.hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--muted)}
+#countLabel,#cardCount{direction:ltr;unicode-bidi:isolate}
+.hearts{display:flex;gap:4px}
+.heart{width:19px;height:19px;fill:var(--red);transition:fill .2s,transform .2s}
+.heart.lost{fill:#ccd4d6;transform:scale(.85)}
+#stage{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:0 16px 18px;min-height:0}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.hidden{display:none!important}
+.country{font-size:clamp(28px,10vw,42px);font-weight:800;color:var(--teal);text-align:center;margin:auto 0;line-height:1.35;letter-spacing:-.4px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:#4a5b60;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pill svg{width:14px;height:14px;fill:#94a3a8;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{position:relative;border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;aspect-ratio:3/2;
+  box-shadow:0 2px 7px rgba(0,0,0,.11);cursor:pointer;transition:transform .12s,box-shadow .18s;display:block;width:100%}
+.choice img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;pointer-events:none}
+.fx{position:relative;display:block;width:100%;height:100%;background:#fff}
+.fx img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;pointer-events:none}
+.fx.noil::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(to top right,transparent calc(50% - 6px),#d81b1b calc(50% - 6px),#d81b1b calc(50% + 6px),transparent calc(50% + 6px)),linear-gradient(to top left,transparent calc(50% - 6px),#d81b1b calc(50% - 6px),#d81b1b calc(50% + 6px),transparent calc(50% + 6px))}
+.choice:active{transform:scale(.975)}
+.choice[disabled]{cursor:default}
+.choice.correct{box-shadow:0 0 0 3px var(--green),0 2px 10px rgba(31,157,85,.35)}
+.choice.wrong{box-shadow:0 0 0 3px var(--red),0 2px 10px rgba(224,67,67,.3);animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.start{align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px 0}
+.badge{width:84px;height:84px;border-radius:24px;background:var(--teal);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(14,139,139,.28)}
+.badge svg{width:50px;height:50px;fill:#fff}
+h1{margin:4px 0 0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:-.5px}
+.sub{margin:0;color:var(--muted);font-size:15px;line-height:1.75;max-width:330px}
+.sub b{color:var(--ink)}
+.btn{margin-top:4px;border:0;border-radius:14px;background:var(--teal);color:#fff;font:inherit;font-size:17px;font-weight:800;
+  padding:15px 30px;box-shadow:0 6px 16px rgba(14,139,139,.3);cursor:pointer;min-width:200px}
+.btn:active{transform:translateY(1px);background:var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.credit{margin:8px 0 0;font-size:11px;color:#9aa7ab}
+.over{align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px 0}
+.over .big{font-size:clamp(26px,8vw,32px);font-weight:800;margin:0}
+.over .stat{font-size:17px;color:var(--muted);margin:0;font-weight:600}
+.over .best{font-size:13px;color:#8a999e;margin:2px 0 6px}
+/* flashcards */
+#cardScreen{padding-bottom:14px}
+.card-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0;font-size:14px;font-weight:700;color:var(--muted)}
+.card-hud .back{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:800;cursor:pointer;padding:6px 2px}
+.flash{flex:1;display:flex;flex-direction:column;justify-content:center;gap:11px;min-height:0;padding-top:4px}
+.flash-flag{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.12);height:min(37vh,290px);flex:none;display:flex;align-items:center;justify-content:center}
+.flash-flag img{width:100%;height:100%;object-fit:contain;display:block}
+.flash-name{font-size:clamp(22px,6.8vw,28px);font-weight:800;color:var(--teal);text-align:center;line-height:1.3}
+.flash-rows{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);padding:4px 14px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f2;font-size:15px}
+.frow:last-child{border-bottom:0}
+.fk{color:#8a999e;font-weight:600}
+.fv{font-weight:800;color:var(--ink)}
+.flash-nav{display:flex;gap:10px;padding-top:10px;padding-bottom:2px}
+.flash-nav .btn{flex:1;min-width:0;padding:14px 0}
+.flash-nav .btn:disabled{opacity:.45;box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg-flags" aria-hidden="true"></div>
+
+  <header class="hud hidden" id="hud">
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="hud-row">
+      <span id="levelLabel">مستوى 1</span>
+      <span class="hearts" id="hearts"></span>
+      <span id="countLabel">1 / 20</span>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section class="screen start" id="startScreen">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M6.5 2.5v19"/><path d="M6.5 4h10.8l-2.3 4 2.3 4H6.5z" fill="#fff" stroke="none"/></svg>
+      </div>
+      <h1>تحدي الأعلام</h1>
+      <p class="sub">اعرف علم البلد من اسمه.<br>عندك <b>4 قلوب</b> — كل غلطة تاخد قلب، ولو خلصوا اللعبة تخلص.</p>
+      <button class="btn" id="startBtn" type="button">ابدأ اللعب</button>
+      <button class="btn ghost" id="cardsBtn" type="button">بطاقات المذاكرة</button>
+      <p class="credit">صور الأعلام: flagpedia.net — ملك عام</p>
+    </section>
+
+    <section class="screen hidden" id="gameScreen">
+      <div class="country" id="countryName"></div>
+      <div class="meta">
+        <span class="pill" id="capPill"></span>
+        <span class="pill" id="popPill"></span>
+      </div>
+      <div class="grid" id="choices"></div>
+    </section>
+
+    <section class="screen hidden" id="overScreen">
+      <p class="big" id="overTitle"></p>
+      <p class="stat" id="overStat"></p>
+      <p class="best" id="overBest"></p>
+      <button class="btn" id="overBtn" type="button">العب تاني</button>
+      <button class="btn ghost" id="homeBtn" type="button">من الأول</button>
+    </section>
+  </main>
+
+  <div class="card-hud hidden" id="cardHud">
+    <button class="back" id="cardBack" type="button">رجوع</button>
+    <span>بطاقات المذاكرة</span>
+    <span id="cardCount">1 / 91</span>
+  </div>
+  <section class="screen hidden" id="cardScreen">
+    <div class="flash">
+      <div class="flash-flag"><span class="fx" id="cardFx"><img id="cardFlag" alt="علم البلد"></span></div>
+      <div class="flash-name" id="cardName"></div>
+      <div class="flash-rows">
+        <div class="frow"><span class="fk">العاصمة</span><span class="fv" id="cardCap"></span></div>
+        <div class="frow"><span class="fk">عدد السكان</span><span class="fv" id="cardPop"></span></div>
+        <div class="frow"><span class="fk">القارة</span><span class="fv" id="cardCont"></span></div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="btn ghost" id="cardPrev" type="button">السابق</button>
+      <button class="btn" id="cardNext" type="button">التالي</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var DATA = [
+["sa","السعودية","الرياض",33000000,"آسيا"],
+["eg","مصر","القاهرة",107000000,"أفريقيا"],
+["ae","الإمارات","أبوظبي",10700000,"آسيا"],
+["kw","الكويت","مدينة الكويت",4900000,"آسيا"],
+["qa","قطر","الدوحة",2700000,"آسيا"],
+["bh","البحرين","المنامة",1500000,"آسيا"],
+["om","عُمان","مسقط",4600000,"آسيا"],
+["jo","الأردن","عمّان",11300000,"آسيا"],
+["lb","لبنان","بيروت",5800000,"آسيا"],
+["sy","سوريا","دمشق",23000000,"آسيا"],
+["iq","العراق","بغداد",45000000,"آسيا"],
+["ps","فلسطين","القدس",5500000,"آسيا"],
+["ye","اليمن","صنعاء",34000000,"آسيا"],
+["sd","السودان","الخرطوم",48000000,"أفريقيا"],
+["ly","ليبيا","طرابلس",7000000,"أفريقيا"],
+["tn","تونس","تونس",12500000,"أفريقيا"],
+["dz","الجزائر","الجزائر",46000000,"أفريقيا"],
+["ma","المغرب","الرباط",38000000,"أفريقيا"],
+["mr","موريتانيا","نواكشوط",5000000,"أفريقيا"],
+["so","الصومال","مقديشو",18000000,"أفريقيا"],
+["dj","جيبوتي","جيبوتي",1100000,"أفريقيا"],
+["km","جزر القمر","موروني",850000,"أفريقيا"],
+["er","إريتريا","أسمرة",3700000,"أفريقيا"],
+["il","الكيان الصهيوني المحتل","تل أبيب",9700000,"آسيا"],
+["tr","تركيا","أنقرة",85000000,"آسيا"],
+["ir","إيران","طهران",89000000,"آسيا"],
+["pk","باكستان","إسلام آباد",240000000,"آسيا"],
+["in","الهند","نيودلهي",1441000000,"آسيا"],
+["id","إندونيسيا","جاكرتا",278000000,"آسيا"],
+["my","ماليزيا","كوالالمبور",34000000,"آسيا"],
+["bd","بنغلاديش","دكا",173000000,"آسيا"],
+["af","أفغانستان","كابول",42000000,"آسيا"],
+["cn","الصين","بكين",1410000000,"آسيا"],
+["jp","اليابان","طوكيو",124000000,"آسيا"],
+["kr","كوريا الجنوبية","سيول",51700000,"آسيا"],
+["th","تايلاند","بانكوك",71800000,"آسيا"],
+["vn","فيتنام","هانوي",98000000,"آسيا"],
+["ph","الفلبين","مانيلا",117000000,"آسيا"],
+["sg","سنغافورة","سنغافورة",5900000,"آسيا"],
+["mm","ميانمار","نايبيداو",54000000,"آسيا"],
+["np","نيبال","كاتماندو",30000000,"آسيا"],
+["lk","سريلانكا","كولومبو",22000000,"آسيا"],
+["kz","كازاخستان","أستانا",20000000,"آسيا"],
+["uz","أوزبكستان","طشقند",35000000,"آسيا"],
+["az","أذربيجان","باكو",10100000,"آسيا"],
+["ge","جورجيا","تبليسي",3700000,"آسيا"],
+["am","أرمينيا","يريفان",3000000,"آسيا"],
+["ng","نيجيريا","أبوجا",223000000,"أفريقيا"],
+["ke","كينيا","نيروبي",55000000,"أفريقيا"],
+["et","إثيوبيا","أديس أبابا",126000000,"أفريقيا"],
+["za","جنوب أفريقيا","بريتوريا",60000000,"أفريقيا"],
+["sn","السنغال","داكار",17700000,"أفريقيا"],
+["tz","تنزانيا","دودوما",67000000,"أفريقيا"],
+["ug","أوغندا","كمبالا",48000000,"أفريقيا"],
+["gh","غانا","أكرا",34000000,"أفريقيا"],
+["ao","أنغولا","لواندا",36000000,"أفريقيا"],
+["cm","الكاميرون","ياوندي",28000000,"أفريقيا"],
+["fr","فرنسا","باريس",68000000,"أوروبا"],
+["de","ألمانيا","برلين",84000000,"أوروبا"],
+["gb","المملكة المتحدة","لندن",67000000,"أوروبا"],
+["it","إيطاليا","روما",59000000,"أوروبا"],
+["es","إسبانيا","مدريد",48000000,"أوروبا"],
+["pt","البرتغال","لشبونة",10500000,"أوروبا"],
+["nl","هولندا","أمستردام",17800000,"أوروبا"],
+["be","بلجيكا","بروكسل",11700000,"أوروبا"],
+["se","السويد","ستوكهولم",10500000,"أوروبا"],
+["no","النرويج","أوسلو",5500000,"أوروبا"],
+["dk","الدنمارك","كوبنهاغن",5900000,"أوروبا"],
+["fi","فنلندا","هلسنكي",5600000,"أوروبا"],
+["ch","سويسرا","برن",8800000,"أوروبا"],
+["at","النمسا","فيينا",9100000,"أوروبا"],
+["pl","بولندا","وارسو",37000000,"أوروبا"],
+["ru","روسيا","موسكو",144000000,"أوروبا"],
+["ua","أوكرانيا","كييف",37000000,"أوروبا"],
+["gr","اليونان","أثينا",10400000,"أوروبا"],
+["cz","التشيك","براغ",10900000,"أوروبا"],
+["hu","المجر","بودابست",9600000,"أوروبا"],
+["ro","رومانيا","بوخارست",19000000,"أوروبا"],
+["bg","بلغاريا","صوفيا",6400000,"أوروبا"],
+["rs","صربيا","بلغراد",6600000,"أوروبا"],
+["us","الولايات المتحدة","واشنطن",335000000,"أمريكا الشمالية"],
+["ca","كندا","أوتاوا",40000000,"أمريكا الشمالية"],
+["mx","المكسيك","مكسيكو سيتي",129000000,"أمريكا الشمالية"],
+["br","البرازيل","برازيليا",216000000,"أمريكا الجنوبية"],
+["ar","الأرجنتين","بوينس آيرس",46000000,"أمريكا الجنوبية"],
+["cl","تشيلي","سانتياغو",19600000,"أمريكا الجنوبية"],
+["co","كولومبيا","بوغوتا",52000000,"أمريكا الجنوبية"],
+["pe","بيرو","ليما",34000000,"أمريكا الجنوبية"],
+["cu","كوبا","هافانا",11000000,"أمريكا الشمالية"],
+["ve","فنزويلا","كاراكاس",28000000,"أمريكا الجنوبية"],
+["au","أستراليا","كانبرا",26600000,"أوقيانوسيا"],
+["nz","نيوزيلندا","ويلينغتون",5200000,"أوقيانوسيا"]
+];
+var PER_LEVEL = 20, MAX_HEARTS = 4, KEY = 'bdr-flags.v1';
+
+var ICON_CAP = '<svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zM5 17h2v-6H5v6zm4 0h2V7H9v10zm4 0h2v-6h-2v6zm4 0h2V7h-2v10zM2 5l10-3 10 3v1H2V5z"/></svg>';
+var ICON_POP = '<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-6 1.2-6 3.5V19h7v-2.5c0-.9.4-1.7 1.1-2.4A11 11 0 0 0 8 13zm8 0c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>';
+
+var state = {level:1, hearts:MAX_HEARTS, score:0, index:0, queue:[], cur:null, locked:false, best:0, bestLevel:1, card:0};
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function fmt(n){ return n.toLocaleString('en-US'); }
+
+function loadBest(){
+  try{ var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if(typeof s.best === 'number') state.best = s.best;
+    if(typeof s.bestLevel === 'number') state.bestLevel = s.bestLevel;
+  }catch(e){}
+}
+function saveBest(){
+  try{ localStorage.setItem(KEY, JSON.stringify({best: state.best, bestLevel: state.bestLevel})); }catch(e){}
+}
+
+function heartsRender(){
+  var out = '';
+  for(var i=0;i<MAX_HEARTS;i++){
+    out += '<svg class="heart' + (i < state.hearts ? '' : ' lost') + '" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 21s-7.5-4.7-9.4-9.1C1.2 8.4 3.3 5 6.7 5c2 0 3.4 1.1 4.3 2.4l1 1.4 1-1.4C13.9 6.1 15.3 5 17.3 5c3.4 0 5.5 3.4 4.1 6.9C19.5 16.3 12 21 12 21z"/></svg>';
+  }
+  $('hearts').innerHTML = out;
+}
+
+function show(id){
+  ['startScreen','gameScreen','overScreen','cardScreen'].forEach(function(s){ $(s).classList.add('hidden'); });
+  $(id).classList.remove('hidden');
+  $('hud').classList.toggle('hidden', id !== 'gameScreen');
+  $('cardHud').classList.toggle('hidden', id !== 'cardScreen');
+  $('stage').classList.toggle('hidden', id === 'cardScreen');
+}
+
+function makeQueue(){
+  var picks = shuffle(DATA).slice(0, PER_LEVEL);
+  return picks.map(function(c){
+    var others = [];
+    var pool = shuffle(DATA);
+    for(var i=0;i<pool.length && others.length<3;i++){ if(pool[i][0] !== c[0]) others.push(pool[i]); }
+    return { c: c, opts: shuffle(others.concat([c])) };
+  });
+}
+
+function renderQuestion(){
+  var q = state.queue[state.index];
+  state.cur = q; state.locked = false;
+  $('countryName').textContent = q.c[1];
+  $('capPill').innerHTML = ICON_CAP + '<span>' + q.c[2] + '</span>';
+  $('popPill').innerHTML = ICON_POP + '<span>' + fmt(q.c[3]) + '</span>';
+  $('countLabel').textContent = (state.index + 1) + ' / ' + PER_LEVEL;
+  $('levelLabel').textContent = 'مستوى ' + state.level;
+  $('barFill').style.width = (state.index / PER_LEVEL * 100) + '%';
+  heartsRender();
+  var g = $('choices');
+  g.innerHTML = '';
+  q.opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'choice';
+    b.setAttribute('data-code', o[0]);
+    b.setAttribute('aria-label', 'علم');
+    var wrap = document.createElement('span');
+    wrap.className = 'fx' + (o[0] === 'il' ? ' noil' : '');
+    var img = document.createElement('img');
+    img.src = 'flags/' + o[0] + '.svg';
+    img.alt = ''; img.draggable = false; img.loading = 'eager';
+    wrap.appendChild(img);
+    b.appendChild(wrap);
+    b.addEventListener('click', function(){ choose(b, o[0]); });
+    g.appendChild(b);
+  });
+}
+
+function choose(btn, code){
+  if(state.locked || !state.cur) return;
+  state.locked = true;
+  var correct = state.cur.c[0];
+  var nodes = document.querySelectorAll('.choice');
+  for(var i=0;i<nodes.length;i++){ nodes[i].disabled = true; }
+  if(code === correct){
+    btn.classList.add('correct');
+    state.score++;
+    setTimeout(advance, 620);
+  } else {
+    btn.classList.add('wrong');
+    for(var j=0;j<nodes.length;j++){ if(nodes[j].getAttribute('data-code') === correct) nodes[j].classList.add('correct'); }
+    if(state.hearts > 0) state.hearts--;
+    heartsRender();
+    setTimeout(advance, 1250);
+  }
+}
+
+function advance(){
+  if(state.hearts <= 0){ endGame(false); return; }
+  state.index++;
+  if(state.index >= PER_LEVEL){ endGame(true); return; }
+  renderQuestion();
+}
+
+function endGame(completed){
+  $('barFill').style.width = '100%';
+  if(state.score > state.best){ state.best = state.score; }
+  if(state.level > state.bestLevel){ state.bestLevel = state.level; }
+  saveBest();
+  $('overTitle').textContent = completed ? ('خلصت المستوى ' + state.level) : 'خلصت القلوب';
+  $('overStat').textContent = 'عرفت ' + state.score + ' من ' + PER_LEVEL;
+  $('overBest').textContent = 'أفضل نتيجة: ' + state.best + ' من ' + PER_LEVEL;
+  $('overBtn').textContent = completed ? 'المستوى التالي' : 'العب تاني';
+  $('overBtn').setAttribute('data-next', completed ? 'next' : 'retry');
+  show('overScreen');
+}
+
+function beginLevel(level){
+  state.level = level; state.hearts = MAX_HEARTS; state.score = 0; state.index = 0;
+  state.queue = makeQueue(); state.cur = null; state.locked = false;
+  show('gameScreen');
+  renderQuestion();
+}
+
+/* ---- flashcards ---- */
+var CARDS = DATA.slice().sort(function(a,b){ return a[1].localeCompare(b[1], 'ar'); });
+
+function renderCard(){
+  var c = CARDS[state.card];
+  $('cardFlag').src = 'flags/' + c[0] + '.svg';
+  $('cardFx').className = 'fx' + (c[0] === 'il' ? ' noil' : '');
+  $('cardName').textContent = c[1];
+  $('cardCap').textContent = c[2];
+  $('cardPop').textContent = fmt(c[3]);
+  $('cardCont').textContent = c[4];
+  $('cardCount').textContent = (state.card + 1) + ' / ' + CARDS.length;
+  $('cardPrev').disabled = state.card === 0;
+  $('cardNext').textContent = state.card === CARDS.length - 1 ? 'خلصوا' : 'التالي';
+}
+function openCards(i){
+  state.card = Math.max(0, Math.min(CARDS.length - 1, i || 0));
+  show('cardScreen');
+  renderCard();
+}
+$('cardsBtn').addEventListener('click', function(){ openCards(0); });
+$('cardPrev').addEventListener('click', function(){ if(state.card > 0){ state.card--; renderCard(); } });
+$('cardNext').addEventListener('click', function(){
+  if(state.card < CARDS.length - 1){ state.card++; renderCard(); } else { show('startScreen'); }
+});
+$('cardBack').addEventListener('click', function(){ show('startScreen'); });
+
+function scatter(){
+  var box = document.querySelector('.bg-flags');
+  if(!box) return;
+  var codes = shuffle(DATA).slice(0, 40), out = '';
+  for(var i=0;i<codes.length;i++){
+    var top = (i * 100 / codes.length) + (Math.random() * 2.6);
+    var left = Math.random() * 90;
+    var w = 46 + Math.random() * 32;
+    var rot = (Math.random() * 26) - 13;
+    out += '<span class="fx' + (codes[i][0] === 'il' ? ' noil' : '') + '" style="top:' + top.toFixed(1) + '%;left:' + left.toFixed(1) +
+      '%;width:' + w.toFixed(0) + 'px;height:' + (w * 2 / 3).toFixed(0) + 'px;transform:rotate(' + rot.toFixed(0) + 'deg)">' +
+      '<img src="flags/' + codes[i][0] + '.svg" alt=""></span>';
+  }
+  box.innerHTML = out;
+}
+
+$('startBtn').addEventListener('click', function(){ beginLevel(1); });
+$('overBtn').addEventListener('click', function(){
+  if(this.getAttribute('data-next') === 'next') beginLevel(state.level + 1);
+  else beginLevel(state.level);
+});
+$('homeBtn').addEventListener('click', function(){ show('startScreen'); $('barFill').style.width = '0'; });
+
+loadBest();
+scatter();
+show('startScreen');
+
+window.__flagsGame = {
+  state: state, data: DATA, cards: CARDS,
+  start: beginLevel, openCards: openCards,
+  current: function(){ return state.cur; },
+  chooseCode: function(code){
+    var nodes = document.querySelectorAll('.choice');
+    for(var i=0;i<nodes.length;i++){
+      if(nodes[i].getAttribute('data-code') === code){ nodes[i].click(); return true; }
+    }
+    return false;
+  }
+};
+})();
+</script>
+</body>
+</html>
