@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar-fill{height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .35s ease}
 .hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--muted)}
-#countLabel,#cardCount{direction:ltr;unicode-bidi:isolate}
+#countLabel,#cardCount,#levelsCount{direction:ltr;unicode-bidi:isolate}
 .hearts{display:flex;gap:4px}
 .heart{width:19px;height:19px;fill:var(--red);transition:fill .2s,transform .2s}
 .heart.lost{fill:#ccd4d6;transform:scale(.85)}
@@ -51,7 +51,31 @@ h1{margin:4px 0 0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:
   padding:15px 30px;box-shadow:0 6px 16px rgba(14,139,139,.3);cursor:pointer;min-width:200px}
 .btn:active{transform:translateY(1px);background:var(--teal-d)}
 .btn.ghost{background:#fff;color:var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.btn.dl{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--ink);border:2px solid #dfe7e8;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:15px;padding:13px 22px;min-width:200px;text-decoration:none;margin-top:2px}
+.btn.dl svg{width:18px;height:18px;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.dl:active{background:#f4f8f8}
 .credit{margin:8px 0 0;font-size:11px;color:#9aa7ab}
+.note{font-size:14px;font-weight:700;color:#8a999e;text-align:center;margin:3px 0 0;line-height:1.5}
+.note span{display:block}
+.lv-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0;font-size:14px;font-weight:700;color:var(--muted)}
+.lv-hud .back{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:800;cursor:pointer;padding:6px 2px}
+#levelsScreen{padding:0 14px 16px}
+.lv-list{display:flex;flex-direction:column;gap:9px;padding-top:8px}
+.lv{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:14px;padding:10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.07);cursor:pointer;font:inherit;text-align:right;width:100%}
+.lv .num{width:28px;height:28px;border-radius:9px;background:#eef2f3;color:#6d7d82;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.lv .ico{width:34px;height:34px;border-radius:10px;background:#eaf6f6;display:flex;align-items:center;justify-content:center;flex:none;color:var(--teal)}
+.lv .ico svg{width:21px;height:21px}
+.lv .ttl{font-size:15px;font-weight:800;color:var(--ink);flex:1}
+.lv .state{display:flex;align-items:center;gap:3px;flex:none;color:#c9d4d7}
+.lv .state svg{width:15px;height:15px}
+.lv .state .h{fill:#e04343;stroke:none}
+.lv.done{background:#f3fbf6}
+.lv.done .num{background:#e2f5e9;color:#1f9d55}
+.lv.done .state{color:#1f9d55}
+.lv.cur{box-shadow:0 0 0 2px var(--teal) inset,0 2px 6px rgba(0,0,0,.07)}
+.lv.cur .num{background:var(--teal);color:#fff}
+.lv.locked{opacity:.6;cursor:default}
+
 .over{align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px 0}
 .over .big{font-size:clamp(26px,8vw,32px);font-weight:800;margin:0}
 .over .stat{font-size:17px;color:var(--muted);margin:0;font-weight:600}
@@ -95,12 +119,15 @@ h1{margin:4px 0 0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:
       <h1>تحدي الأعلام</h1>
       <p class="sub">اعرف علم البلد من اسمه.<br>عندك <b>4 قلوب</b> — كل غلطة تاخد قلب، ولو خلصوا اللعبة تخلص.</p>
       <button class="btn" id="startBtn" type="button">ابدأ اللعب</button>
+      <button class="btn ghost" id="levelsBtn" type="button">المستويات</button>
       <button class="btn ghost" id="cardsBtn" type="button">بطاقات المذاكرة</button>
+      <a class="btn dl" id="dlBtn" href="https://github.com/badr-alhuda/badr-alhuda/releases/download/quiz-v1/BadrAlhudaQuiz.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>تحميل التطبيق (أندرويد)</a>
       <p class="credit">صور الأعلام: flagpedia.net — ملك عام</p>
     </section>
 
     <section class="screen hidden" id="gameScreen">
       <div class="country" id="countryName"></div>
+      <div class="note hidden" id="countryNote"></div>
       <div class="meta">
         <span class="pill" id="capPill"></span>
         <span class="pill" id="popPill"></span>
@@ -117,15 +144,24 @@ h1{margin:4px 0 0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:
     </section>
   </main>
 
+  <div class="lv-hud hidden" id="levelsHud">
+    <button class="back" id="levelsBack" type="button">رجوع</button>
+    <span>المستويات</span>
+    <span id="levelsCount">1 / 8</span>
+  </div>
   <div class="card-hud hidden" id="cardHud">
     <button class="back" id="cardBack" type="button">رجوع</button>
     <span>بطاقات المذاكرة</span>
     <span id="cardCount">1 / 91</span>
   </div>
+  <section class="screen hidden" id="levelsScreen">
+    <div class="lv-list" id="lvList"></div>
+  </section>
   <section class="screen hidden" id="cardScreen">
     <div class="flash">
       <div class="flash-flag"><span class="fx" id="cardFx"><img id="cardFlag" alt="علم البلد"></span></div>
       <div class="flash-name" id="cardName"></div>
+      <div class="note hidden" id="cardNote"></div>
       <div class="flash-rows">
         <div class="frow"><span class="fk">العاصمة</span><span class="fv" id="cardCap"></span></div>
         <div class="frow"><span class="fk">عدد السكان</span><span class="fv" id="cardPop"></span></div>
@@ -236,25 +272,37 @@ var DATA = [
 ["au","أستراليا","كانبرا",26600000,"أوقيانوسيا"],
 ["nz","نيوزيلندا","ويلينغتون",5200000,"أوقيانوسيا"]
 ];
-var PER_LEVEL = 20, MAX_HEARTS = 4, KEY = 'bdr-flags.v1';
+var PER_LEVEL = 20, MAX_HEARTS = 4, KEY = 'bdr-flags.v2';
 
 var ICON_CAP = '<svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zM5 17h2v-6H5v6zm4 0h2V7H9v10zm4 0h2v-6h-2v6zm4 0h2V7h-2v10zM2 5l10-3 10 3v1H2V5z"/></svg>';
 var ICON_POP = '<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-6 1.2-6 3.5V19h7v-2.5c0-.9.4-1.7 1.1-2.4A11 11 0 0 0 8 13zm8 0c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>';
 
-var state = {level:1, hearts:MAX_HEARTS, score:0, index:0, queue:[], cur:null, locked:false, best:0, bestLevel:1, card:0};
+var RANKS = [
+  { name:'طالب', icon:'<path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5z"/><path d="M7 11v3.2c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V11"/>' },
+  { name:'سائح', icon:'<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M9 7l1.5-2.5h3L15 7"/><circle cx="12" cy="13" r="3.4"/>' },
+  { name:'سائق شاحنة', icon:'<path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>' },
+  { name:'قبطان', icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/>' },
+  { name:'معلم', icon:'<path d="M4 5.5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 18.5a2 2 0 0 1 2-2h13"/>' },
+  { name:'مغامر', icon:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2l-1.6 4.4-4.4 1.6 1.6-4.4 4.4-1.6z"/>' },
+  { name:'رحالة', icon:'<path d="M7 8a5 5 0 0 1 10 0v11H7z"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8"/><path d="M7 13h10"/>' },
+  { name:'طيار', icon:'<path d="M12 3.5c.8 0 1.3.6 1.4 1.4l.5 4.6 6.6 3.4v1.9l-6.6-1.5-.4 3.6 2.2 1.6v1.5L12 19.3l-3.7 1.1v-1.5l2.2-1.6-.4-3.6-6.6 1.5v-1.9l6.6-3.4.5-4.6c.1-.8.6-1.4 1.4-1.4z"/>' }
+];
+
+var state = {level:1, hearts:MAX_HEARTS, score:0, index:0, queue:[], cur:null, locked:false, card:0, saved:{unlocked:1, done:{}}};
 
 function $(id){ return document.getElementById(id); }
 function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function fmt(n){ return n.toLocaleString('en-US'); }
 
 function loadBest(){
-  try{ var s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if(typeof s.best === 'number') state.best = s.best;
-    if(typeof s.bestLevel === 'number') state.bestLevel = s.bestLevel;
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if(typeof s.unlocked === 'number' && s.unlocked >= 1) state.saved.unlocked = Math.min(s.unlocked, RANKS.length);
+    if(s.done && typeof s.done === 'object') state.saved.done = s.done;
   }catch(e){}
 }
 function saveBest(){
-  try{ localStorage.setItem(KEY, JSON.stringify({best: state.best, bestLevel: state.bestLevel})); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify({unlocked: state.saved.unlocked, done: state.saved.done})); }catch(e){}
 }
 
 function heartsRender(){
@@ -267,11 +315,12 @@ function heartsRender(){
 }
 
 function show(id){
-  ['startScreen','gameScreen','overScreen','cardScreen'].forEach(function(s){ $(s).classList.add('hidden'); });
+  ['startScreen','gameScreen','overScreen','cardScreen','levelsScreen'].forEach(function(s){ $(s).classList.add('hidden'); });
   $(id).classList.remove('hidden');
   $('hud').classList.toggle('hidden', id !== 'gameScreen');
   $('cardHud').classList.toggle('hidden', id !== 'cardScreen');
-  $('stage').classList.toggle('hidden', id === 'cardScreen');
+  $('levelsHud').classList.toggle('hidden', id !== 'levelsScreen');
+  $('stage').classList.toggle('hidden', id === 'cardScreen' || id === 'levelsScreen');
 }
 
 function makeQueue(){
@@ -284,10 +333,19 @@ function makeQueue(){
   });
 }
 
+var NOTES = { pt: ['بلاد الأندلس', 'كريستيانو عمك'], es: ['بلاد الأندلس'] };
+function setNote(el, code){
+  var lines = NOTES[code] || [];
+  if(!lines.length){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.innerHTML = lines.map(function(t){ return '<span>' + t + '</span>'; }).join('');
+  el.classList.remove('hidden');
+}
+
 function renderQuestion(){
   var q = state.queue[state.index];
   state.cur = q; state.locked = false;
   $('countryName').textContent = q.c[1];
+  setNote($('countryNote'), q.c[0]);
   $('capPill').innerHTML = ICON_CAP + '<span>' + q.c[2] + '</span>';
   $('popPill').innerHTML = ICON_POP + '<span>' + fmt(q.c[3]) + '</span>';
   $('countLabel').textContent = (state.index + 1) + ' / ' + PER_LEVEL;
@@ -342,14 +400,20 @@ function advance(){
 
 function endGame(completed){
   $('barFill').style.width = '100%';
-  if(state.score > state.best){ state.best = state.score; }
-  if(state.level > state.bestLevel){ state.bestLevel = state.level; }
-  saveBest();
+  var rank = RANKS[Math.min(state.level, RANKS.length) - 1].name;
+  var last = state.level >= RANKS.length;
+  if(completed){
+    state.saved.done[state.level] = true;
+    if(state.level + 1 > state.saved.unlocked && state.level < RANKS.length) state.saved.unlocked = state.level + 1;
+    saveBest();
+  }
   $('overTitle').textContent = completed ? ('خلصت المستوى ' + state.level) : 'خلصت القلوب';
-  $('overStat').textContent = 'عرفت ' + state.score + ' من ' + PER_LEVEL;
-  $('overBest').textContent = 'أفضل نتيجة: ' + state.best + ' من ' + PER_LEVEL;
-  $('overBtn').textContent = completed ? 'المستوى التالي' : 'العب تاني';
-  $('overBtn').setAttribute('data-next', completed ? 'next' : 'retry');
+  $('overStat').textContent = 'عرفت ' + state.score + ' من ' + PER_LEVEL + ' — ' + rank;
+  $('overBest').textContent = completed
+    ? (last ? 'خلصت كل المستويات!' : 'المستوى ' + (state.level + 1) + ' اتفتح: ' + RANKS[state.level].name)
+    : 'جرّب تاني من غير ما تخسر قلب';
+  $('overBtn').textContent = completed ? (last ? 'المستويات' : 'المستوى التالي') : 'العب تاني';
+  $('overBtn').setAttribute('data-next', completed ? (last ? 'levels' : 'next') : 'retry');
   show('overScreen');
 }
 
@@ -368,6 +432,7 @@ function renderCard(){
   $('cardFlag').src = 'flags/' + c[0] + '.svg';
   $('cardFx').className = 'fx' + (c[0] === 'il' ? ' noil' : '');
   $('cardName').textContent = c[1];
+  setNote($('cardNote'), c[0]);
   $('cardCap').textContent = c[2];
   $('cardPop').textContent = fmt(c[3]);
   $('cardCont').textContent = c[4];
@@ -403,12 +468,52 @@ function scatter(){
   box.innerHTML = out;
 }
 
-$('startBtn').addEventListener('click', function(){ beginLevel(1); });
+$('startBtn').addEventListener('click', function(){ beginLevel(Math.min(state.saved.unlocked, RANKS.length)); });
 $('overBtn').addEventListener('click', function(){
-  if(this.getAttribute('data-next') === 'next') beginLevel(state.level + 1);
+  var n = this.getAttribute('data-next');
+  if(n === 'next') beginLevel(state.level + 1);
+  else if(n === 'levels') openLevels();
   else beginLevel(state.level);
 });
-$('homeBtn').addEventListener('click', function(){ show('startScreen'); $('barFill').style.width = '0'; });
+$('homeBtn').addEventListener('click', function(){ openLevels(); });
+
+var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>';
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-10"/></svg>';
+var HEART_SVG = '<svg class="h" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.4-9.1C1.2 8.4 3.3 5 6.7 5c2 0 3.4 1.1 4.3 2.4l1 1.4 1-1.4C13.9 6.1 15.3 5 17.3 5c3.4 0 5.5 3.4 4.1 6.9C19.5 16.3 12 21 12 21z"/></svg>';
+
+function renderLevels(){
+  var box = $('lvList');
+  box.innerHTML = '';
+  var doneCount = 0;
+  RANKS.forEach(function(r, i){
+    var n = i + 1;
+    var st = n < state.saved.unlocked ? 'done' : (n === state.saved.unlocked ? 'cur' : 'locked');
+    if(st === 'done') doneCount++;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lv ' + st;
+    b.setAttribute('data-level', n);
+    var stateHtml = '';
+    if(st === 'locked'){ stateHtml = LOCK_SVG; }
+    else if(st === 'done'){ stateHtml = CHECK_SVG; }
+    else { stateHtml = HEART_SVG + HEART_SVG + HEART_SVG + HEART_SVG; }
+    b.innerHTML = '<span class="num">' + n + '</span>' +
+      '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + r.icon + '</svg></span>' +
+      '<span class="ttl">' + r.name + '</span>' +
+      '<span class="state">' + stateHtml + '</span>';
+    if(st !== 'locked'){
+      b.addEventListener('click', function(){ beginLevel(n); });
+    }
+    box.appendChild(b);
+  });
+  $('levelsCount').textContent = doneCount + ' / ' + RANKS.length;
+}
+function openLevels(){
+  renderLevels();
+  show('levelsScreen');
+}
+$('levelsBtn').addEventListener('click', openLevels);
+$('levelsBack').addEventListener('click', function(){ show('startScreen'); });
 
 loadBest();
 scatter();
@@ -417,6 +522,15 @@ show('startScreen');
 window.__flagsGame = {
   state: state, data: DATA, cards: CARDS,
   start: beginLevel, openCards: openCards,
+  startAt: function(code){
+    var c = DATA.filter(function(x){ return x[0] === code; })[0];
+    if(!c) return;
+    beginLevel(1);
+    var others = shuffle(DATA.filter(function(x){ return x[0] !== code; })).slice(0, 3);
+    state.queue[0] = { c: c, opts: shuffle(others.concat([c])) };
+    state.index = 0; state.locked = false;
+    renderQuestion();
+  },
   current: function(){ return state.cur; },
   chooseCode: function(code){
     var nodes = document.querySelectorAll('.choice');
